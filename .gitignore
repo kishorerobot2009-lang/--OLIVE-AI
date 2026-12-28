@@ -1,0 +1,67 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# OLIVE security - protect API keys
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python files
+__pycache__/
+*.py[cod]
+# Python virtual environments
+venv/
+.venv/
+backend/venv/
+backend/voice_env/
+
+# Python cache
+backend/__pycache__/
+*.pyc
+
+# Generated voice files
+*.wav
+backend/audio/
+backend/voice_output/
+
+# Local secrets and temporary files
+*.pem
+*.key
+# OLIVE local voice files and tests
+backend/voice_output/
+backend/voice_env/
+backend/__pycache__/
+backend/*.wav
+backend/py
+backend/tamil_input.txt
+backend/test_voice.py
+desktop.ini
+
+# Keep only OLIVE 1.0 English voice
+backend/voices/en_US-john-medium.onnx
+backend/voices/en_US-john-medium.onnx.json
+backend/voices/ta_IN-rasa_male-medium.onnx
+backend/voices/ta_IN-rasa_male-medium.onnx.json
+/src App-backup.css
