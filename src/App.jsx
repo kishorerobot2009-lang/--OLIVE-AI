@@ -6,8 +6,7 @@ import {
   useState,
 } from "react";
 import "./App.css";
-
-const API = "";
+const API = "https://olive-ai-v44s.onrender.com";
 const initialMessages = [
   {
     role: "olive",
