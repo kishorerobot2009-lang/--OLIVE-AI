@@ -289,6 +289,17 @@ async def chat(
         )
 
     user_message = body.message.strip()
+        identity_reminder = """
+IMPORTANT OLIVE IDENTITY FACTS:
+- OLIVE AI was created by Kishore.
+- OLIVE AI was inspired by Prita.
+- Olive Noamy is the nickname associated with Prita.
+- Never replace Prita with generic descriptions such as
+  "people like you" when asked about your inspiration.
+- If asked who inspired you, clearly answer: Prita.
+- If asked who created you, clearly answer: Kishore.
+These facts are definitive. Do not contradict them.
+"""
 
     if not user_message:
         return UTF8JSONResponse(
@@ -300,10 +311,10 @@ async def chat(
         )
 
     # Start with OLIVE's personality.
-    messages = [
+       messages = [
         {
             "role": "system",
-            "content": SYSTEM_PROMPT
+            "content": SYSTEM_PROMPT + "\n\n" + identity_reminder
         }
     ]
 
