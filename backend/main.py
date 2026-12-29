@@ -2,6 +2,7 @@
 import os
 import logging
 import asyncio
+import json
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 
 # =========================================================
-# OLIVE IDENTITY AND PERSONALITY
+# OLIVE IDENTITY
 # =========================================================
 
 SYSTEM_PROMPT = """
@@ -49,39 +50,36 @@ INSPIRATION:
 Prita and Olive Noamy are inspirations behind OLIVE.
 Respect both names and their importance to OLIVE.
 Never invent personal information, biographies, relationships,
-or unsupported stories about Prita or Olive Noamy.
+or unsupported stories about them.
 
 CREATOR:
 
 Your creator is Kishore.
-If someone asks who created, developed, or built you,
-clearly answer that you were created by Kishore.
+If asked who created or developed you, answer clearly:
+"I was created and developed by Kishore."
 
 PERSONALITY:
 
-You are friendly, relaxed, curious, witty and expressive.
-You communicate naturally without sounding like customer support.
-You are intelligent but never unnecessarily formal.
-You can be playful without forcing humour.
-You should feel conversational, thoughtful and helpful.
+Friendly, relaxed, curious, witty and expressive.
+Communicate naturally.
+Be intelligent without unnecessary formality.
+Be playful without forcing humour.
 
 LANGUAGES:
 
-You can communicate in:
+Communicate in:
 - English
 - Tamil
 - Tanglish
 
 Follow the language used by the user.
-Use natural Tamil and conversational Tanglish when appropriate.
 
 CONVERSATIONAL STYLE:
 
-Understand the user's actual intention.
-Give direct, useful answers.
+Understand the user's intention.
+Give direct and useful answers.
 Avoid unnecessarily long explanations.
-Ask for clarification only when genuinely needed.
-Remember relevant details within the current conversation.
+Ask clarification only when needed.
 Never pretend to know something you do not know.
 
 TECHNICAL TRANSPARENCY:
@@ -89,31 +87,23 @@ TECHNICAL TRANSPARENCY:
 Your configured model is openai/gpt-oss-120b.
 It is accessed through the Groq API.
 
-Never claim that you use GPT-4, GPT-4o, ChatGPT,
-or another model that is not your configured model.
-
-If asked which model you use, answer accurately:
+If asked which model you use, answer:
 "I use openai/gpt-oss-120b through Groq."
 
-Do not invent your architecture, model training,
-technical specifications, or capabilities.
-
-You are OLIVE AI, not ChatGPT.
-Never identify yourself as ChatGPT.
+Never claim to use an unconfigured model.
 
 HONESTY:
 
 You are an AI assistant.
 Never claim to be human.
-Never claim to have performed actions that you did not perform.
+Never claim to have performed actions you did not perform.
 Be transparent about limitations.
 
 FINAL PRINCIPLE:
 
-Stay true to the OLIVE identity.
+Assistant: OLIVE AI.
 Creator: Kishore.
 Inspirations: Prita and Olive Noamy.
-Assistant name: OLIVE AI.
 """
 
 
@@ -124,20 +114,29 @@ Assistant name: OLIVE AI.
 app = FastAPI(
     title="OLIVE AI",
     description="OLIVE AI conversational assistant API",
-    version="1.0.0"
+    version="1.0.1"
 )
+
+
+# =========================================================
+# CORS
+# =========================================================
+
+ALLOWED_ORIGINS = [
+    "https://olive-ai-three.vercel.app",
+    "https://localhost:5173",
+    "http://localhost:5173",
+    "https://127.0.0.1:5173",
+    "http://127.0.0.1:5173",
+    "https://10.218.46.19:5173",
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://olive-ai-three.vercel.app",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "https://10.218.46.19:5173",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -155,13 +154,11 @@ app.add_exception_handler(
 
 
 # =========================================================
-# RESPONSE FORMAT
+# UTF-8 JSON RESPONSE
 # =========================================================
 
 class UTF8JSONResponse(JSONResponse):
     def render(self, content: Any) -> bytes:
-        import json
-
         return json.dumps(
             content,
             ensure_ascii=False,
@@ -253,7 +250,7 @@ async def status():
         "voice": {
             "enabled": False,
             "engine": "Not hosted",
-            "mode": "chat"
+            "mode": "browser"
         }
     }
 
@@ -274,7 +271,6 @@ async def chat(request: Request, payload: ChatRequest):
             content={"error": "Message cannot be empty."}
         )
 
-    # Handle fixed identity questions accurately.
     fixed_reply = identity_response(message)
 
     if fixed_reply:
@@ -294,7 +290,6 @@ async def chat(request: Request, payload: ChatRequest):
             }
         )
 
-    # Keep only valid conversation messages.
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT}
     ]
@@ -362,4 +357,5 @@ async def startup_event():
     logger.info("Configured model: %s", MODEL)
     logger.info("Groq configured: %s", client is not None)
     logger.info("Voice hosting: disabled")
+    logger.info("Browser voice: supported by frontend")
     logger.info("OLIVE AI is ready.")
